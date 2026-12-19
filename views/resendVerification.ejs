@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resend Verification - Contact Manager</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('partials/navbar') %>
+
+    <div class="form-container">
+        <h2>Resend Verification</h2>
+        <form id="resendForm">
+            <div class="form-group">
+                <label for="email">Enter your email:</label>
+                <input type="email" value="kumarbrijesh2187@gmail.com" id="email" name="email" required />
+            </div>
+            <button id="resendBtn" type="submit" class="form-button">Resend</button>
+        </form>
+        <p id="message" class="message"></p>
+    </div>
+
+    <%- include('partials/footer') %>
+    <%- include('partials/popup') %>
+
+    <script>
+        document.getElementById('resendForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const resendBtn = document.getElementById('resendBtn');
+            const messageEl = document.getElementById('message');
+
+            resendBtn.disabled = true;
+            messageEl.textContent = '';
+
+            try {
+                const response = await fetch('/api/users/resend-verification', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    messageEl.style.color = 'green';
+                    messageEl.textContent = data.message;
+                } else {
+                    messageEl.style.color = 'red';
+                    messageEl.textContent = data.message || 'An error occurred.';
+                }
+            } catch (error) {
+                messageEl.style.color = 'red';
+                messageEl.textContent = 'A network error occurred. Please try again.';
+            } finally {
+                resendBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

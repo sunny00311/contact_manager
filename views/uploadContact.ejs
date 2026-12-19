@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Upload Contacts - Contact Manager</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <%- include('partials/dashboard-navbar') %>
+
+    <div class="form-container">
+      <h2>Upload Contacts</h2>
+      <form
+        action="/api/contacts/import"
+        method="POST"
+        enctype="multipart/form-data"
+      >
+        <div class="form-group">
+          <label for="file">Select CSV or Excel File</label>
+          <input
+            type="file"
+            id="file"
+            name="file"
+            accept=".vcf,text/vcard"
+            required
+          />
+           <input type="hidden" name="user_id" value="<%= user.id %>">
+
+        </div>
+        <p class="note">Only .csv, .xlsx, or .xls files are allowed</p>
+        <button type="submit" class="form-button">Upload File</button>
+      </form>
+      <a href="/createConact" class="back-link">← Back to Create Contact</a>
+      <a href="/dashboard" class="back-link">← Back to dashboard</a>
+    </div>
+
+    <%- include('partials/footer') %> <%- include('partials/popup') %>
+  </body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contact Manager</title>
+    <script src="/css/script.js"></script>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body><section>
+    <%- include('partials/dashboard-navbar') %>
+</section>
+ <div class="search-container">
+  <input
+    type="text"
+    id="searchInput"
+    placeholder="Search by name, phone, or email..."
+  />
+</div>
+
+    <main class="container">
+     
+      <div class="features">
+        <% contacts.forEach(contact => { %>
+        <div class="feature-card">
+          <div class="feature-title"><%= contact.name %></div>
+          <div class="feature-text"><%= contact.phone %></div>
+          <div class="feature-text"><%= contact.email %></div>
+          <button
+            class="edit-btn"
+            data-id="<%= contact.id %>"
+            data-name="<%= contact.name %>"
+            data-phone="<%= contact.phone %>"
+            data-email="<%= contact.email %>"
+          >
+            Edit
+          </button>
+        </div>
+        <% }) %>
+      </div>
+    </main>
+
+    <div id="editModal" class="modal">
+      <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>Edit Contact</h2>
+        <form id="editForm" class="form-container">
+          <input type="hidden" name="mode" value="web" />
+          <input type="hidden" name="id" id="edit-id" />
+          <div class="form-group">
+            <label for="edit-name">Name:</label>
+            <input type="text" name="name" id="edit-name" required />
+          </div>
+          <div class="form-group">
+            <label for="edit-phone">Phone:</label>
+            <input type="text" name="phone" id="edit-phone" required />
+          </div>
+          <div class="form-group">
+            <label for="edit-email">Email:</label>
+            <input type="text" name="email" id="edit-email" required />
+          </div>
+          <button type="submit" class="form-button">Update</button>
+          <button style="background-color: red;"  onclick="Deleted ()"  id="delete-btn" class="form-button">Delete</button>
+        </form>
+      </div>
+     </div>
+
+      <div id="popup-message" class="popup-message"></div>
+ 
+</body>
+    <%- include('partials/footer') %> <%- include('partials/popup') %>
+<script>
+  function showPopup(message) {
+    const popup = document.getElementById("popup-message");
+
+    popup.textContent = message;
+    popup.style.display = "block";
+
+    setTimeout(() => {
+      popup.style.display = "none";
+    }, 5000);
+  }
+
+  // Search
+  const searchInput = document.getElementById("searchInput");
+
+  searchInput.addEventListener("input", function () {
+    const query = this.value.toLowerCase();
+
+    document.querySelectorAll(".feature-card").forEach((card) => {
+      const content = card.textContent.toLowerCase();
+
+      if (content.includes(query)) {
+        card.style.display = "";
+      } else {
+        card.style.display = "none";
+      }
+    });
+  });
+
+  // Open modal
+  document.querySelectorAll(".edit-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.getElementById("edit-id").value = btn.dataset.id;
+      document.getElementById("edit-name").value = btn.dataset.name;
+      document.getElementById("edit-phone").value = btn.dataset.phone;
+      document.getElementById("edit-email").value = btn.dataset.email;
+
+      document.getElementById("editModal").style.display = "flex";
+    });
+  });
+
+  // Close modal
+  document.querySelector(".close").addEventListener("click", () => {
+    document.getElementById("editModal").style.display = "none";
+  });
+
+  // Update Contact
+  document
+    .getElementById("editForm")
+    .addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const contact = {
+        id: document.getElementById("edit-id").value,
+        name: document.getElementById("edit-name").value,
+        phone: document.getElementById("edit-phone").value,
+        email: document.getElementById("edit-email").value,
+        mode: "web",
+      };
+
+      try {
+        
+        const res = await fetch(`/api/contacts/${contact.id}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(contact),
+        });
+
+        const data = await res.json();
+        
+
+        if (data.success) {
+          showPopup("Contact Updated Successfully");
+
+          setTimeout(() => {
+            window.location.href = data.redirectTo;
+          }, 1500);
+        } else {
+          showPopup("Update Failed");
+        }
+      } catch (error) {
+        console.error(error);
+        showPopup("Something went wrong");
+      }
+    });
+
+  // Delete Contact
+  // document
+  //   .getElementById("delete-btn")
+  //   .addEventListener("click"
+  
+   async function Deleted () {
+      
+
+      if (!confirm("Delete this contact?")) {
+        return;
+      }
+ const id= document.getElementById("edit-id").value
+      try {  
+        const res = await fetch(`/api/contacts/${id}`, {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+          showPopup("Contact Deleted Successfully");
+
+          setTimeout(() => {
+            window.location.href = data.redirectTo;
+          }, 1500);
+        } else {
+          showPopup("Delete Failed");
+        }
+      } catch (error) {
+        console.error(error);
+        showPopup("Something went wrong");
+      }
+    };
+</script>
+   
+  </body>
+</html>

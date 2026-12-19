@@ -3,16 +3,28 @@ const {
   registerUser,
   currentUser,
   loginUser,
+  resendVerificationEmail,
+  verifyEmail,
 } = require("../controllers/userController");
 const validateToken = require("../midlleware/verifyToken");
+const { log } = require("async");
+const forgotPassword = require("../controllers/forgotPassword.js");
 const router = express.Router();
-router.post("/register", registerUser);
+router.route("/register").post(registerUser);
 
-// router.post("/register", registerUser);
+router.route("/login").post(loginUser);
 
-router.post("/login", loginUser);
-
-router.get("/current", validateToken, currentUser);
+router
+  .route("/resend-verification")
+  .post(resendVerificationEmail)
+  .get((req, res) => {
+    z;
+  });
+router.get("/verify-email", verifyEmail);
+router
+  .route("/forgot-password")
+  .post(forgotPassword.Linksend)
+  .put(forgotPassword.Linkverify)
+  .get(forgotPassword.newpassword);
 
 module.exports = router;
-// console.log("router :>> ", router);

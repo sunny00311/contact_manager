@@ -1,0 +1,33 @@
+<!-- views/partials/popup.ejs -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+  (function () {
+    const params = new URLSearchParams(window.location.search);
+    const popMessage = params.get("popMessage");
+    const type = params.get("type") || "info"; // default "info"
+
+    if (popMessage) {
+      Swal.fire({
+        icon: type,
+        title:
+          type === "success"
+            ? "Success"
+            : type === "error"
+            ? "Error"
+            : "Notice",
+        text: popMessage,
+        confirmButtonText: "OK",
+        showCloseButton: true, // ✅ top-right close (×)
+        allowOutsideClick: false, // prevent closing by clicking outside
+        allowEscapeKey: true, // allow closing with ESC
+      });
+
+      // Clean the URL after showing
+      window.history.replaceState(
+        {},
+        document.title,
+        window.location.pathname + window.location.hash
+      );
+    }
+  })();
+</script>

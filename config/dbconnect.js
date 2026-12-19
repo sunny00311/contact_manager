@@ -5,15 +5,13 @@ const pool = mysql.createPool({
   user: process.env.DB_USER, // e.g., 'root'
   password: process.env.DB_PASS, // e.g., 'yourpassword'
   database: process.env.DB_NAME, // e.g., 'yourdatabase'
-  port: process.env.DB_PORT,
-  ssl: {
-    rejectUnauthorized: false, // <-- important for CleverCloud
-  },
+  waitForConnections: true,
+  connectionLimit: 10
 });
-
+//console.log('host: process.env.DB_HOST :>> ',process.env.DB_HOST);
 const db = pool.promise();
 
-// ✅ Test the connection
+// Test the connection
 db.getConnection()
   .then((conn) => {
     console.log("✅ MySQL connected:", conn.config.database);
@@ -23,4 +21,4 @@ db.getConnection()
     console.error("❌ MySQL connection failed:", err.message);
   });
 
-module.exports = db; // Use promise-based API
+module.exports = db;
